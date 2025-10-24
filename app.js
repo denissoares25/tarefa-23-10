@@ -11,7 +11,12 @@ app.get("/usuarios", (req, res)=>{
 
         let usuarios = JSON.parse(data);
 
-
+        const{nomeUsuario} = req.query;
+               
+        if (nomeUsuario){
+        usuarios = usuarios.filter(usuario => usuario.nome.toLowerCase()
+                .includes(nomeUsuario.toLocaleLowerCase()));
+        }
 
         
         res.status(200).json(usuarios);
