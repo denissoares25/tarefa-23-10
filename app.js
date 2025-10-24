@@ -1,29 +1,32 @@
 const express = require("express");
 const app = express();
-const PORT = 8080
+const PORT = 8082
 
 const fs = require("fs");
 
-app.get("/usuarios", (req, res)=>{
+app.get("/eventos", (req,res) => {
     try{
+        const data = fs.readFileSync("./eventos.json", "utf-8");
 
-        const data = fs.readFileSync("./usuarios.json", "utf-8");
+        let eventos = JSON.parse(data);
 
-        let usuarios = JSON.parse(data);
+        const {dataInicial, dataFinal} = req.query;
 
-        const{nomeUsuario} = req.query;
-               
-        if (nomeUsuario){
-        usuarios = usuarios.filter(usuario => usuario.nome.toLowerCase()
-                .includes(nomeUsuario.toLocaleLowerCase()));
+        if (dataInicial) {
+            eventos = eventos.filter(evento => evento.dataNascimento >= dataInicial);            
         }
 
-        
-        res.status(200).json(usuarios);
-    }catch(error){
+        if (dataFinal) {
+           eventos = eventos.filter(evento => evento.dataNascimento <= dataFinal);
+        }
+
+        res.status(200).json(eventos);
+    }
+    catch(error){
         console.error("Erro ao ler o arquivo JSON:", error);
         res.status(500).json({error: "Erro ao Erro interno no servidor ao processar os produtos!"});
-     }
+    
+    }
 });
 
 app.listen(PORT, () => {
